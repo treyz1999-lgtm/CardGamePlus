@@ -69,3 +69,5 @@ HTTPX is not required by this harness; it uses standard-library HTTP requests.
 Future extensions: production-like isolated PostgreSQL fixture; cold-import
 measurement; scoped module coverage; full-match/reward concurrency checks and
 more inventory sizes. No hosted load test is configured.
+
+The harness also creates an ephemeral JWT signing key before app import. It does not depend on your local .env or require production secrets in CI.

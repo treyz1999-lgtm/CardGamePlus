@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import platform
 import random
+import secrets
 import socket
 import subprocess
 import sys
@@ -56,6 +57,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="cgp-measure-") as temp:
         # MUST precede importing main/database: main creates tables on import.
         os.environ["DATABASE_URL"] = "sqlite:///" + (Path(temp) / "measure.db").as_posix()
+        # Isolate signing as well as storage; CI has no local .env.
+        os.environ["SECRET_KEY"] = secrets.token_urlsafe(48)
         from sqlalchemy import event
         from main import app
         from database.database import engine, SessionLocal
