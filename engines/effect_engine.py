@@ -215,8 +215,12 @@ class EffectEngine:
                 card.increase_rank(effect.value)
 
             case EffectType.SEARCH_DECK:
-                cards = player.deck.search(effect.search_criteria)
-                player.add_to_hand(cards)
+                if effect.search_criteria is None:
+                    raise ValueError("Search effects require search criteria.")
+                matches = player.deck.search(effect.search_criteria)
+                if matches:
+                    found = player.deck.remove_card(matches[0])
+                    player.add_to_hand([found])
 
             case EffectType.STUN:
                 player.actions = 0
