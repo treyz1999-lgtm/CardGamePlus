@@ -49,3 +49,9 @@ Deployment settings for Render/Vercel are separate follow-up work.
 No deployment, production credentials, migrations or automatic promotion are
 included here. Only claim a working merge/release gate once it is configured
 and a deliberately failing change is observed to be blocked.
+
+## Measurement tooling update
+
+The runner now also includes test_measurements.py. The backend job runs a
+two-sample isolated measurement smoke via scripts/measure.py; see measurements.md.
+Full collection is manual, and CI timing samples are not performance claims.
