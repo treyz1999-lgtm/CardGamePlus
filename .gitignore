@@ -21,3 +21,6 @@ war_card_game.db
 
 # Frontend runtime logs
 frontend/*.log
+
+# Local measurement reports
+measurement-results/
