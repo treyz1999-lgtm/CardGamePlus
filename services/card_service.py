@@ -66,12 +66,12 @@ class CardService:
 
         for card_key in STANDARD_DECK:
 
-            card = create_standard_card(card_key)
+            card = create_standard_card(card_key, include_default_effects=True)
 
             self._create_card(
                 user_id,
                 card,
-                [],
+                [effect.effect_key for effect in card.get_effects()],
             )
 
     def create_custom_card(

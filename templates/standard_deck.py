@@ -2,6 +2,9 @@
 from enums.rank import Rank
 from enums.suit import Suit
 from models.card import Card
+from models.effect import Effect
+from enums.effect_type import EffectType
+from templates.effect_templates import EFFECT_TEMPLATES
 
 
 """
@@ -97,16 +100,37 @@ STANDARD_DECK = {
     "KS": {"rank": Rank.KING,  "suit": Suit.SPADES},
 }
 
-def create_standard_card(card_key: str) -> Card:
+# Spread generic criteria across source cards independently of their own suit/rank.
+# Cycling seventeen criteria over thirty-six cards exposes every basic search.
+_generic_search_keys = (
+    [f"search_{rank.name.lower()}" for rank in Rank if rank is not Rank.JOKER]
+    + [f"search_{suit.name.lower()}" for suit in Suit if suit is not Suit.JOKER]
+)
+DEFAULT_SEARCH_EFFECTS = {}
+for card_key, template in STANDARD_DECK.items():
+    if 2 <= template["rank"].value <= 10:
+        index = len(DEFAULT_SEARCH_EFFECTS)
+        DEFAULT_SEARCH_EFFECTS[card_key] = _generic_search_keys[index % len(_generic_search_keys)]
+for card_key, template in STANDARD_DECK.items():
+    if template["rank"] is Rank.ACE:
+        DEFAULT_SEARCH_EFFECTS[card_key] = "search_with_heal"
+
+def create_standard_card(card_key: str, *, include_default_effects: bool = False) -> Card:
     """
     Create a new Card from one of the standard deck templates.
     """
     template = STANDARD_DECK[card_key]
 
-    return Card(
+    card = Card(
         suit=template["suit"],
         rank=template["rank"]
     )
+    if include_default_effects and card_key in DEFAULT_SEARCH_EFFECTS:
+        effect_key = DEFAULT_SEARCH_EFFECTS[card_key]
+        effect = Effect(**EFFECT_TEMPLATES[EffectType.SEARCH_DECK][effect_key]["effect"])
+        effect.effect_key = effect_key
+        card.add_effect(effect)
+    return card
 
 
 """

@@ -2,6 +2,8 @@
 from enums.effect_type import EffectType
 from enums.target import Target
 from enums.trigger import Trigger
+from enums.rank import Rank
+from enums.suit import Suit
 from models.condition import Condition
 from enums.effect_duration import EffectDuration
 from models.search_criteria import SearchCriteria
@@ -57,7 +59,7 @@ An Effect is NOT responsible for:
 """
 
 class Effect:
-    def __init__(self, effect_type: EffectType, trigger: Trigger, target: Target, value,duration: EffectDuration = EffectDuration.IMMEDIATE, condition: Condition | None = None, search_criteria: SearchCriteria | None = None):
+    def __init__(self, effect_type: EffectType, trigger: Trigger, target: Target, value,duration: EffectDuration = EffectDuration.IMMEDIATE, condition: Condition | None = None, search_criteria: SearchCriteria | tuple[Rank | None, Suit | None, EffectType | None] | None = None):
         self.effect_type = effect_type
         self.trigger = trigger
         self.target = target
@@ -65,7 +67,12 @@ class Effect:
         self.condition = condition
         self.duration = duration
         self.description = self.generate_description()
-        self.search_criteria = search_criteria
+        # Templates store constructor inputs; each Effect gets its own criteria.
+        self.search_criteria = (
+            SearchCriteria(*search_criteria)
+            if isinstance(search_criteria, tuple)
+            else search_criteria
+        )
 
     def generate_action(self) -> str: #for V1 there are not many effects however in future iterations this would be better done as a map with helper functions that would know what text string to generate based on what effect type is used
         if self.effect_type == EffectType.RANK_UP:
